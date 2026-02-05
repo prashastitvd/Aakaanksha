@@ -3,9 +3,239 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Valentine Game</title>
+<title>A game for my gamer hehe</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    background: linear-gradient(135deg, #7b1e3a, #a8325c, #fff4f7);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: white;
+}
+
+.game-box {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    padding: 25px 20px 50px;
+    border-radius: 25px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    width: 90%;
+    max-width: 350px;
+    position: relative;
+}
+
+h2 {
+    font-size: 1.25rem;
+    margin-bottom: 20px;
+}
+
+button {
+    padding: 14px 24px;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 30px;
+    margin: 10px;
+    font-weight: bold;
+}
+
+#yes {
+    background: white;
+    color: #7b1e3a;
+    transition: transform 0.3s ease;
+}
+
+#no {
+    background: #7b1e3a;
+    color: white;
+    position: absolute;
+    transition: left 0.25s ease, top 0.25s ease;
+}
+
+/* progress bar */
+.progress {
+    width: 100%;
+    height: 14px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #7b1e3a;
+    transition: width 0.4s ease;
+}
+
+/* floating hearts */
+.heart {
+    position: absolute;
+    font-size: 20px;
+    animation: float 7s linear infinite;
+    opacity: 0.7;
+}
+
+@keyframes float {
+    from { transform: translateY(100vh); opacity: 0; }
+    to   { transform: translateY(-10vh); opacity: 1; }
+}
+
+/* celebration screen */
+.screen {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, #7b1e3a, #a8325c, #fff4f7);
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 3;
+    padding: 30px;
+}
+
+.screen h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+}
+</style>
 </head>
+
 <body>
-<p>Test file</p>
+
+<audio id="bgMusic" loop>
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="clickSound">
+    <source src="click.mp3" type="audio/mpeg">
+</audio>
+
+<div class="game-box" id="main">
+    <div class="progress">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <h2 id="question">Hi Aakaanksha, will you be my Valentine?</h2>
+
+    <button id="yes">YES</button>
+    <button id="no">NO</button>
+</div>
+
+<div class="screen" id="celebration">
+    <h2>YAYYYY SENDING LOTS OF PUCCHISSS 💖</h2>
+    <img src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif" width="200">
+</div>
+
+<script>
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const question = document.getElementById("question");
+const celebration = document.getElementById("celebration");
+const progressFill = document.getElementById("progressFill");
+const clickSound = document.getElementById("clickSound");
+const music = document.getElementById("bgMusic");
+
+let level = 0;
+const totalLevels = 7;
+
+const levels = [
+    "Hi Aakaanksha, will you be my Valentine?",
+    "Okay but imagine us sharing an ice cream together (no Sheetal tho).",
+    "Now imagine us sharing a coconut together.",
+    "Um okay maybe us sharing a rasgulla together hehe.",
+    "You’re still here… that’s kinda cute.",
+    "Alright, countdown time…"
+];
+
+function updateProgress() {
+    progressFill.style.width = (level / totalLevels) * 100 + "%";
+}
+
+function moveNo() {
+    const box = document.getElementById("main");
+    const rect = box.getBoundingClientRect();
+    const padding = 20;
+
+    const x = Math.random() * (rect.width - noBtn.offsetWidth - padding) + padding;
+    const y = Math.random() * (rect.height - noBtn.offsetHeight - padding) + padding;
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+}
+
+noBtn.addEventListener("mouseenter", moveNo);
+noBtn.addEventListener("touchstart", moveNo);
+
+yesBtn.addEventListener("click", () => {
+    clickSound.currentTime = 0;
+    clickSound.play();
+
+    level++;
+    updateProgress();
+
+    yesBtn.style.transform = `scale(${1 + level * 0.08})`;
+    heartBurst(yesBtn);
+
+    if (level < levels.length) {
+        question.innerText = levels[level];
+    } 
+    else if (level === levels.length) {
+        countdown();
+    } 
+    else if (level === totalLevels) {
+        document.getElementById("main").style.display = "none";
+        celebration.style.display = "flex";
+        music.play();
+    }
+});
+
+function countdown() {
+    let count = 3;
+    const interval = setInterval(() => {
+        question.innerText = count === 0 ? "So… will you say YES? 💕" : count;
+        count--;
+        if (count < -1) clearInterval(interval);
+    }, 800);
+}
+
+function heartBurst(btn) {
+    for (let i = 0; i < 8; i++) {
+        const heart = document.createElement("div");
+        heart.innerText = "💖";
+        heart.style.position = "absolute";
+        heart.style.left = btn.offsetLeft + btn.offsetWidth / 2 + "px";
+        heart.style.top = btn.offsetTop + "px";
+        heart.style.fontSize = "18px";
+        document.body.appendChild(heart);
+
+        heart.animate([
+            { transform: "translate(0,0)", opacity: 1 },
+            { transform: `translate(${Math.random()*100-50}px, -100px)`, opacity: 0 }
+        ], { duration: 800 });
+
+        setTimeout(() => heart.remove(), 800);
+    }
+}
+
+setInterval(() => {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.innerText = "❤️";
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.fontSize = 15 + Math.random() * 20 + "px";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 7000);
+}, 500);
+
+updateProgress();
+</script>
+
 </body>
 </html>
